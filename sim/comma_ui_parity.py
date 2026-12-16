@@ -28,11 +28,11 @@ from pathlib import Path
 
 import numpy as np
 
-PINNED_COMMIT = 'f628686b278675501933c8b9aba9efcb43534648'  # zoompilot main
+PINNED_COMMIT = '48fb2d753c192d44e64b21d350d03d950307ed6e'  # zoompilot develop
 PINNED = {
-  'openpilot/selfdrive/ui/mici/onroad/model_renderer.py': '2609f50bdd8f287e2b9812786f0d85962e751b973bf82fa93b3508675d3fb9c5',
-  'openpilot/selfdrive/ui/onroad/model_renderer.py': 'c0f3621c9e74ca3abb8941577a72156eb6d4ef88eb3e3f876a29211e396732bc',
-  'openpilot/selfdrive/ui/mici/onroad/status.py': 'af335ca9f3c825902a3f479de8a1b137d0f6f8def518ca2507e4a8a307d36e67',
+  'openpilot/selfdrive/ui/mici/onroad/model_renderer.py': 'e20ee1517893df4f7dd88142c0bdeace3ce34b805f9ba1dff8896aeacdafe40b',
+  'openpilot/selfdrive/ui/onroad/model_renderer.py': 'c59bdf8dbf4a967df09ab32ef619ffcd9811b89758fe7cfcd63e58c936b82c23',
+  'openpilot/selfdrive/ui/mici/onroad/status.py': '0ff84e60fcc4a36ef6d511c0b30c8de723358f547dbcae83ba0fe9b0d653dead',
 }
 HERE = Path(__file__).parent
 VENDOR = HERE / 'commasim/vendor/comma_ui'
@@ -102,9 +102,11 @@ class Sm(dict):
   valid = types.MappingProxyType({'radarState': True})
 
 
-# engaged: openpilot steering and on the speed (not MADS lateral-only), the camera offset at its default of 0
+# engaged: openpilot steering and on the speed (not MADS lateral-only, not the car's own cruise), the camera offset at
+# its default of 0
 UI_STATE = Bag(
-  status=Status.ENGAGED, torque_utilization=0.0, rainbow_path=False, cruise_engaged=True, sm=None,
+  status=Status.ENGAGED, torque_utilization=0.0, rainbow_path=False, cruise_engaged=True, long_ready=True,
+  stock_cruise_on=False, sm=None,
   received_since_started=lambda name: True, params=Bag(get=lambda *a, **k: 0.0))
 
 
@@ -268,7 +270,6 @@ def vision_lead(h, i):
 
 def draw_case(module, e2e, h, transform):
   renderer = module.ModelRenderer()
-  renderer._longitudinal_control = True
   renderer.set_transform(transform)
   rect = Rectangle(0.0, 0.0, float(W), float(H))
   renderer._rect = rect
@@ -289,7 +290,6 @@ def lead_sequence(module, e2e, transform):
   """A lead's bar over model frames, each rendered 3 times as a 60 Hz display does: it comes, moves, jumps, goes, and two come."""
   base = heads(np.random.default_rng(1))
   renderer = module.ModelRenderer()
-  renderer._longitudinal_control = True
   renderer.set_transform(transform)
   rect = Rectangle(0.0, 0.0, float(W), float(H))
   renderer._rect = rect
@@ -342,7 +342,6 @@ def stop_sequence(module, e2e, transform):
   and hides it, the lead goes and it comes back, the lane lines fade and its ends go to the 3.6 m lane, and the car stops."""
   base = heads(np.random.default_rng(2))
   renderer = module.ModelRenderer()
-  renderer._longitudinal_control = True
   renderer.set_transform(transform)
   rect = Rectangle(0.0, 0.0, float(W), float(H))
   renderer._rect = rect

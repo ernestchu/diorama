@@ -11,9 +11,9 @@ import Foundation
 /// so is the stop bar across the lane where the plan stops with no lead (StopPoint). The lane-centering line (blendful),
 /// the confidence ball and the badges are not drawn.
 public enum CommaUI {
-  /// The commit of https://github.com/ernestchu/zoompilot (main) this matches: its mici model_renderer.py, the base
+  /// The commit of https://github.com/zoompilot/zoompilot (develop) this matches: its mici model_renderer.py, the base
   /// onroad/model_renderer.py that extends and the status fade, as vendored in sim/commasim/vendor/comma_ui.
-  public static let pinnedCommit = "f628686b278675501933c8b9aba9efcb43534648"
+  public static let pinnedCommit = "48fb2d753c192d44e64b21d350d03d950307ed6e"
 
   static let clipMargin = 500.0
   static let minDrawDistance = 10.0, maxDrawDistance = 100.0

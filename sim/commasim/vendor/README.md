@@ -7,8 +7,8 @@ to point at this folder.
 - `queues.py`: the driving model's input history, as modeld keeps it.
 
 `comma_ui/` is the comma 4 display's model drawing, from
-[zoompilot](https://github.com/ernestchu/zoompilot) `main` at commit
-`f628686b278675501933c8b9aba9efcb43534648`, each file at its path there, under the
+[zoompilot](https://github.com/zoompilot/zoompilot) `develop` at commit
+`48fb2d753c192d44e64b21d350d03d950307ed6e`, each file at its path there, under the
 MIT License, unchanged:
 
 - `openpilot/selfdrive/ui/mici/onroad/model_renderer.py`: the comma 4's renderer.
@@ -19,4 +19,4 @@ MIT License, unchanged:
 of the comma's prediction to them, and its `PINNED` lists each file's sha256, which
 zoompilot's tests check its own files against. To move the pin, replace the files,
 and change the commit and hashes in `comma_ui_parity.py`, the commit here and in
-`CommaUI.swift`; pin a commit on zoompilot's `main`, which is not rewritten.
+`CommaUI.swift`; pin a commit on zoompilot's `develop`, which is not rewritten.
