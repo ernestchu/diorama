@@ -47,6 +47,16 @@ public enum Diorama {
     return interp(seconds, tIdxs, px)
   }
 
+  /// The plan's strongest acceleration over the next `seconds`, either way, keeping its sign: braking that is coming
+  /// shows before the car brakes. pa the plan's accelerations at tIdxs; 0 seconds is the acceleration now.
+  public static func planAccel(within seconds: Double, _ pa: [Double]) -> Double {
+    guard pa.count == tIdxs.count else { return pa.first ?? 0 }
+    var best = pa[0]
+    for (t, a) in zip(tIdxs, pa) where t <= seconds && abs(a) > abs(best) { best = a }
+    let end = interp(min(seconds, tIdxs[tIdxs.count - 1]), tIdxs, pa)
+    return abs(end) > abs(best) ? end : best
+  }
+
   // MARK: small math
 
   @inline(__always) public static func clamp(_ x: Double, _ a: Double, _ b: Double) -> Double { min(max(x, a), b) }

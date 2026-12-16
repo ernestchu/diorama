@@ -15,6 +15,9 @@
     /// Where the number of seconds of the plan to draw is kept.
     public static let planSecondsKey = "planSeconds"
     public static let planSecondsDefault = 2.0
+    /// Where the number of seconds the edge glow looks ahead in the plan is kept.
+    public static let glowSecondsKey = "glowSeconds"
+    public static let glowSecondsDefault = 1.0
 
     let feed: any DioramaFeed
     let player: DioramaPlayer
@@ -26,6 +29,7 @@
     @AppStorage(DioramaSceneView.dioramaKey) private var showDiorama = true
     @AppStorage(DioramaCamera.storageKey) private var camera = DioramaCamera.defaults
     @AppStorage(DioramaSceneView.planSecondsKey) private var planSeconds = DioramaSceneView.planSecondsDefault
+    @AppStorage(DioramaSceneView.glowSecondsKey) private var glowSeconds = DioramaSceneView.glowSecondsDefault
     @Environment(\.colorScheme) private var colorScheme
 
     public init(feed: any DioramaFeed, player: DioramaPlayer, modelInput: Bool = true, footageTop: CGFloat = 0) {
@@ -40,6 +44,7 @@
         DioramaMetalView(player: player, dark: colorScheme == .dark, camera: camera, planSeconds: planSeconds, cutAtLead: true, followHeading: true,
           carry: true)
           .ignoresSafeArea()
+        DioramaEdgeGlow(accel: player.hud.map { Diorama.planAccel(within: glowSeconds, $0.planAccel) } ?? 0)
         if let hud = player.hud { DioramaHUD(hud: hud).padding(14) }
         if modelInput && showInput, let picture = player.input {
           DioramaInputView(picture: picture)
@@ -82,6 +87,39 @@
       player.showDiorama = showDiorama
       feed.start(input: input) { [player] batch in await player.take(batch) }
     }
+  }
+
+  /// A glow around the whole screen's edge: green accelerating, red braking, brighter the harder. `accel` is the
+  /// plan's strongest over the look-ahead the settings choose.
+  struct DioramaEdgeGlow: View {
+    let accel: Double
+
+    var body: some View {
+      let a = Diorama.clamp(accel, -3.2, 3.2)
+      // nothing below a gentle 0.15 m/s², full at 3 m/s² either way
+      let t = Diorama.clamp((abs(a) - 0.15) / (3 - 0.15), 0, 1)
+      let strength = t * t * (3 - 2 * t)
+      let color = a >= 0 ? Color(red: 0.2, green: 0.95, blue: 0.45) : Color(red: 1, green: 0.22, blue: 0.2)
+      RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        .strokeBorder(color, lineWidth: 18)
+        .blur(radius: 22)
+        .overlay {
+          RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+            .strokeBorder(color, lineWidth: 4)
+            .blur(radius: 5)
+        }
+        .opacity(strength)
+        .animation(.easeOut(duration: 0.3), value: strength)
+        .animation(.easeOut(duration: 0.3), value: a >= 0)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+
+    #if os(iOS)
+      private static let cornerRadius: CGFloat = 55
+    #else
+      private static let cornerRadius: CGFloat = 0
+    #endif
   }
 
   /// The speed, the lead, the view, and the acceleration as a bar, as the page's HUD.

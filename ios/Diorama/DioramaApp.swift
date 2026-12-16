@@ -195,6 +195,7 @@ struct SettingsView: View {
   @AppStorage(DioramaSceneView.inputKey) private var showInput = false
   @AppStorage(DioramaSceneView.dioramaKey) private var showDiorama = true
   @AppStorage(DioramaSceneView.planSecondsKey) private var planSeconds = DioramaSceneView.planSecondsDefault
+  @AppStorage(DioramaSceneView.glowSecondsKey) private var glowSeconds = DioramaSceneView.glowSecondsDefault
   @AppStorage(AppTheme.key) private var theme = AppTheme.standard
   @State private var draft = ""
   private let models = Models.shared
@@ -243,6 +244,13 @@ struct SettingsView: View {
           }
         } footer: {
           Text("How far ahead the diorama draws the comma's plan: this many seconds of driving, or 80 m, whichever comes first. It also stops behind the car ahead, and where the plan, having braked, speeds up again, as at a stop sign.")
+        }
+        Section {
+          Stepper(value: $glowSeconds, in: 0...5, step: 0.5) {
+            LabeledContent("Edge Glow Look-Ahead", value: "\(glowSeconds.formatted(.number.precision(.fractionLength(0...1)))) s")
+          }
+        } footer: {
+          Text("The screen's edge glows green as the plan speeds up and red as it slows down, brighter the harder. It goes by the strongest acceleration in the plan over this many seconds, so braking that is coming shows before the car brakes. At 0 s it shows the acceleration now.")
         }
         Section {
           LabeledContent("Model", value: models.version.map { "\(StopLineModel.name) v\($0)" } ?? "not downloaded yet")
