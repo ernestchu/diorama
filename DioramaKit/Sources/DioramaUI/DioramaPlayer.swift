@@ -38,6 +38,7 @@
       if let s = scene.state {
         update.hud = DioramaPlayer.HUD(
           speed: Int((s.speed * Diorama.mph).rounded()), lead: s.leadDistance.map { Int($0.rounded()) }, view: s.view, accel: s.accel,
+          planSpeed: Diorama.tIdxs.indices.map { s.out.plan.isEmpty ? s.speed : s.out.plan($0, 3) },
           planAccel: (0..<Diorama.tIdxs.count).map { s.out.plan.isEmpty ? s.accel : s.out.plan($0, 6) }, why: s.viewWhy)
       }
       update.timing = scene.timing
@@ -53,6 +54,8 @@
   public final class DioramaPlayer {
     public struct HUD: Equatable, Sendable {
       public var speed: Int, lead: Int?, view: Double, accel: Double
+      /// Longitudinal velocity in m/s on the same time grid as planAccel.
+      public var planSpeed: [Double]
       /// The plan's accelerations at Diorama.tIdxs, m/s²: what the driving model expects over the next 10 s.
       public var planAccel: [Double]
       public var why: String

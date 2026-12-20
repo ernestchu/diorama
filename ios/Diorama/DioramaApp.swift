@@ -195,6 +195,7 @@ struct SettingsView: View {
   @AppStorage(DioramaSceneView.inputKey) private var showInput = false
   @AppStorage(DioramaSceneView.dioramaKey) private var showDiorama = true
   @AppStorage(DioramaSceneView.planSecondsKey) private var planSeconds = DioramaSceneView.planSecondsDefault
+  @AppStorage(DioramaSceneView.gaugeSecondsKey) private var gaugeSeconds = DioramaSceneView.gaugeSecondsDefault
   @AppStorage(DioramaSceneView.glowSecondsKey) private var glowSeconds = DioramaSceneView.glowSecondsDefault
   @AppStorage(AppTheme.key) private var theme = AppTheme.standard
   @State private var draft = ""
@@ -244,6 +245,13 @@ struct SettingsView: View {
           }
         } footer: {
           Text("How far ahead the diorama draws the comma's plan: this many seconds of driving, or 80 m, whichever comes first. It also stops behind the car ahead, and where the plan, having braked, speeds up again, as at a stop sign.")
+        }
+        Section {
+          Stepper(value: $gaugeSeconds, in: 0.5...10, step: 0.5) {
+            LabeledContent("Gauge Look-Ahead", value: "\(gaugeSeconds.formatted(.number.precision(.fractionLength(0...1)))) s")
+          }
+        } footer: {
+          Text("White needles show current speed and acceleration. Cyan needles show what the model predicts this far ahead. The needles merge when the readings are close.")
         }
         Section {
           Stepper(value: $glowSeconds, in: 0...5, step: 0.5) {
