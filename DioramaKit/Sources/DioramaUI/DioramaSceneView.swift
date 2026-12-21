@@ -45,7 +45,7 @@
 
     public var body: some View {
       ZStack(alignment: .topLeading) {
-        DioramaMetalView(player: player, dark: colorScheme == .dark, camera: camera.withGaugeClearance, planSeconds: planSeconds, cutAtLead: true, followHeading: true,
+        DioramaMetalView(player: player, dark: colorScheme == .dark, camera: camera, planSeconds: planSeconds, cutAtLead: true, followHeading: true,
           carry: true)
           .ignoresSafeArea()
         DioramaEdgeGlow(accel: player.hud.map { Diorama.planAccel(within: glowSeconds, $0.planAccel) } ?? 0)

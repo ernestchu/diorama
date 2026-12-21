@@ -87,7 +87,7 @@ struct RootView: View {
     Group {
       // the live view stops while a benchmark runs, so the two never share the model's hardware
       if let feed, phase != .background, !benchmark.running {
-        DioramaSceneView(feed: feed, player: player, footageTop: 64)
+        DioramaSceneView(feed: feed, player: player, footageTop: 184)
       } else {
         Color.clear
       }
@@ -248,10 +248,10 @@ struct SettingsView: View {
         }
         Section {
           Stepper(value: $gaugeSeconds, in: 0.5...10, step: 0.5) {
-            LabeledContent("Gauge Look-Ahead", value: "\(gaugeSeconds.formatted(.number.precision(.fractionLength(0...1)))) s")
+            LabeledContent("Speed Look-Ahead", value: "\(gaugeSeconds.formatted(.number.precision(.fractionLength(0...1)))) s")
           }
         } footer: {
-          Text("White needles show current speed and acceleration. Cyan needles show what the model predicts this far ahead. The needles merge when the readings are close.")
+          Text("The white marker shows current speed. The cyan marker shows predicted speed this far ahead. The markers merge when the speeds are close.")
         }
         Section {
           Stepper(value: $glowSeconds, in: 0...5, step: 0.5) {

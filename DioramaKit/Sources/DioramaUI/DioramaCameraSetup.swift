@@ -32,7 +32,7 @@
         .labelsHidden()
         .padding(12)
         ZStack {
-          DioramaMetalView(player: player, dark: colorScheme == .dark, camera: camera.withGaugeClearance, fixedView: Double(view), preview: true)
+          DioramaMetalView(player: player, dark: colorScheme == .dark, camera: camera, fixedView: Double(view), preview: true)
           DioramaCameraGestures(view: view) { change($0) }
         }
         .aspectRatio(aspect, contentMode: .fit)
