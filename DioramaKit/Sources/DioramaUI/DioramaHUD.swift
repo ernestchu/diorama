@@ -7,12 +7,15 @@
   struct DioramaHUD: View {
     let hud: DioramaPlayer.HUD
     let seconds: Double
+    let frameTime: Double
+    @State private var scale: SpeedScale?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
       let now = hud.planSpeed[0] * Diorama.mph
       let future = Diorama.interp(seconds, Diorama.tIdxs, hud.planSpeed) * Diorama.mph
-      let readings = AnimatablePair(now, future)
+      let bounds = (scale ?? SpeedScale(now: now, future: future, time: frameTime)).bounds
+      let readings = AnimatablePair(AnimatablePair(now, future), AnimatablePair(bounds.lowerBound, bounds.upperBound))
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 10) {
           Text(hud.mode).tracking(0.6).lineLimit(1).minimumScaleFactor(0.8)
@@ -50,31 +53,48 @@
       }
       .foregroundStyle(.white)
       .allowsHitTesting(false)
+      .onChange(of: AnimatablePair(readings.first, frameTime), initial: true) {
+        if scale == nil {
+          scale = SpeedScale(now: now, future: future, time: frameTime)
+        } else {
+          scale?.update(now: now, future: future, time: frameTime)
+        }
+      }
     }
   }
 
   private struct SpeedBar: View, Animatable {
-    var animatableData: AnimatablePair<Double, Double>
+    typealias Pair = AnimatablePair<Double, Double>
+    var animatableData: AnimatablePair<Pair, Pair>
 
     var body: some View {
       GeometryReader { geometry in
-        let size = geometry.size
-        let span = size.width - 24
-        let x: (Double) -> CGFloat = { mph in 12 + span * Diorama.clamp(mph / 80, 0, 1) }
-        let now = x(animatableData.first)
-        let future = x(animatableData.second)
+        let span = max(1, geometry.size.width - 24)
+        // Interpolate endpoints and readings together so the labels and glass never drift apart.
+        let lower = min(animatableData.second.first, max(0, min(animatableData.first.first, animatableData.first.second)))
+        let upper = max(animatableData.second.second, animatableData.first.first, animatableData.first.second)
+        let width = upper - lower
+        let x: (Double) -> CGFloat = { mph in 12 + span * (mph - lower) / width }
+        let now = x(max(0, animatableData.first.first))
+        let future = x(max(0, animatableData.first.second))
         let separation = Diorama.clamp((abs(future - now) - 4) / 16, 0, 1)
         let blend = separation * separation * (3 - 2 * separation)
 
         Canvas { ctx, _ in
-          for mph in stride(from: 0, through: 80, by: 2) {
-            let major = mph.isMultiple(of: 10)
+          // Fade intermediate marks as the scale widens instead of relabeling fixed ticks.
+          let detail = Diorama.clamp((span * 5 / width - 28) / 10, 0, 1)
+          for mph in max(0, Int(lower) - 2)...(Int(upper) + 2) {
             let position = x(Double(mph))
+            let major = mph.isMultiple(of: 5)
+            let alwaysVisible = mph.isMultiple(of: 10) || (!major && mph.isMultiple(of: 2))
+            let outside = max(0, 12 - position, position - (span + 12))
+            let opacity = (alwaysVisible ? 1 : detail) * max(0, 1 - outside / 6)
+            guard opacity > 0 else { continue }
             let tick = CGRect(x: position - 0.5, y: 27, width: 1, height: major ? 8 : 4)
-            ctx.fill(Path(tick), with: .color(.white.opacity(major ? 0.8 : 0.32)))
+            ctx.fill(Path(tick), with: .color(.white.opacity((major ? 0.8 : 0.32) * opacity)))
             if major {
               let label = Text("\(mph)").font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundColor(.white.opacity(0.85))
+                .foregroundColor(.white.opacity(0.85 * opacity))
               ctx.draw(label, at: CGPoint(x: position, y: 46))
             }
           }
@@ -83,8 +103,8 @@
             let rect = CGRect(x: min(start, end), y: 10.5, width: abs(end - start), height: 5)
             ctx.fill(Path(roundedRect: rect, cornerRadius: 2.5), with: .color(color))
           }
-          track(x(0), x(80), .white.opacity(0.18))
-          track(x(0), now, .white.opacity(0.9))
+          track(x(lower), x(upper), .white.opacity(0.18))
+          track(x(lower), now, .white.opacity(0.9))
           let gap = CGRect(x: min(now, future), y: 10.5, width: abs(future - now), height: 5)
           ctx.fill(Path(gap), with: .linearGradient(Gradient(colors: [.white, forecast]),
             startPoint: CGPoint(x: now, y: 13), endPoint: CGPoint(x: future, y: 13)))

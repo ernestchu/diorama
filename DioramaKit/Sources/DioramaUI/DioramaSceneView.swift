@@ -49,7 +49,10 @@
           carry: true)
           .ignoresSafeArea()
         DioramaEdgeGlow(accel: player.hud.map { Diorama.planAccel(within: glowSeconds, $0.planAccel) } ?? 0)
-        if let hud = player.hud { DioramaHUD(hud: hud, seconds: gaugeSeconds).padding(14) }
+        if let hud = player.hud {
+          DioramaHUD(hud: hud, seconds: gaugeSeconds, frameTime: player.frameTimes.last?.timeIntervalSinceReferenceDate ?? 0)
+            .padding(14)
+        }
         if modelInput && showInput, let picture = player.input {
           DioramaInputView(picture: picture)
             .frame(maxWidth: 512)
